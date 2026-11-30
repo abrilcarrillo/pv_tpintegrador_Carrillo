@@ -9,9 +9,7 @@ body {
     flex-direction: column;
 }
 
-main {
-    flex: 1;
-}
+
 h1{
     color:#d63384;
     font-weight:700;

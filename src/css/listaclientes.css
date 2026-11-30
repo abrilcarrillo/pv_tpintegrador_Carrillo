@@ -51,12 +51,14 @@
     color:white;
     padding:8px 16px;
     border-radius:10px;
+    font-size:14px;
     transition:.25s;
 }
 
 .btn-ficha:hover{
     background:#c2185b;
     color:white;
+    transform:scale(1.05);
 }
 
 table{
@@ -98,25 +100,7 @@ tbody tr:hover{
     background:#ffeef5;
 }
 
-table a{
-    display:inline-block;
-    background:#d63384;
-    color:white;
-    padding:8px 16px;
-    border-radius:10px;
-    font-size:14px;
-    transition:.25s;
-}
-
-table a:hover{
-    background:#c2185b;
-    transform:scale(1.05);
-}
-
-input[type="text"]{
-    transition:.25s;
-}
 
 input[type="text"]::placeholder{
     color:#c78aa6;
-} 
+}

@@ -1,4 +1,4 @@
-import '../css/formcliente.css'
+import '../css/formcliente.css';
 import { useState } from "react";
 import { Form, Button, Alert, Spinner } from "react-bootstrap";
 import clientesService from "../services/clientesService";
@@ -16,6 +16,7 @@ const FormCliente = ({ onClienteCreado }) => {
     const [mensaje, setMensaje] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [camposModificados, setCamposModificados] = useState({});
 
     const manejarCambio = (e) => {
         const { name, value } = e.target;
@@ -25,70 +26,129 @@ const FormCliente = ({ onClienteCreado }) => {
             [name]: value
         });
 
+        setCamposModificados({
+            ...camposModificados,
+            [name]: true
+        });
+
         setError("");
     };
 
     const validar = () => {
         const { nombre, apellido, email, telefono, ciudad } = formulario;
 
-        if (!nombre.trim()) {
-            return "El nombre es obligatorio";
-        }
+        return {
+            nombre: [
+                {
+                    mensaje: "El nombre es obligatorio",
+                    valido: nombre.trim() !== ""
+                },
+                {
+                    mensaje: "Mínimo 3 caracteres",
+                    valido: nombre.trim().length >= 3
+                },
+                {
+                    mensaje: "Solo letras y espacios",
+                    valido: /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(nombre)
+                }
+            ],
 
-        if (nombre.trim().length < 3) {
-            return "El nombre debe tener al menos 3 caracteres";
-        }
+            apellido: [
+                {
+                    mensaje: "El apellido es obligatorio",
+                    valido: apellido.trim() !== ""
+                },
+                {
+                    mensaje: "Mínimo 3 caracteres",
+                    valido: apellido.trim().length >= 3
+                },
+                {
+                    mensaje: "Solo letras y espacios",
+                    valido: /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(apellido)
+                }
+            ],
 
-        if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(nombre)) {
-            return "El nombre solo puede contener letras";
-        }
+            email: [
+                {
+                    mensaje: "El email es obligatorio",
+                    valido: email.trim() !== ""
+                },
+                {
+                    mensaje: "Ingrese un email con formato válido",
+                    valido: /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)
+                }
+            ],
 
-        if (!apellido.trim()) {
-            return "El apellido es obligatorio";
-        }
+            telefono: [
+                {
+                    mensaje: "El teléfono es obligatorio",
+                    valido: telefono.trim() !== ""
+                },
+                {
+                    mensaje: "Solo números",
+                    valido: /^[0-9]+$/.test(telefono)
+                },
+                {
+                    mensaje: "Mínimo 7 dígitos",
+                    valido: telefono.length >= 7
+                }
+            ],
 
-        if (apellido.trim().length < 3) {
-            return "El apellido debe tener al menos 3 caracteres";
-        }
-
-        if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(apellido)) {
-            return "El apellido solo puede contener letras";
-        }
-
-        if (!email.trim()) {
-            return "El email es obligatorio";
-        }
-
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return "El email no es válido";
-        }
-
-        if (!telefono.trim()) {
-            return "El teléfono es obligatorio";
-        }
-
-        if (!/^[0-9]+$/.test(telefono)) {
-            return "El teléfono debe contener solo números";
-        }
-
-        if (telefono.length < 7) {
-            return "El teléfono debe tener al menos 7 números";
-        }
-
-        if (!ciudad.trim()) {
-            return "La ciudad es obligatoria";
-        }
-
-        if (ciudad.trim().length < 2) {
-            return "Ingrese una ciudad válida";
-        }
-
-        if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(ciudad)) {
-            return "La ciudad solo puede contener letras";
-        }
-
-        return "";
+            ciudad: [
+                {
+                    mensaje: "La ciudad es obligatoria",
+                    valido: ciudad.trim() !== ""
+                },
+                {
+                    mensaje: "Mínimo 2 caracteres",
+                    valido: ciudad.trim().length >= 2
+                },
+                {
+                    mensaje: "Solo letras y espacios",
+                    valido: /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(ciudad)
+                }
+            ]
+        };
     };
+
+    const validaciones = validar();
+
+    const campoValido = (campo) => {
+        return validaciones[campo].every((regla) => regla.valido);
+    };
+
+    const mostrarValidaciones = (campo) => {
+    if (!camposModificados[campo] || campoValido(campo)) {
+        return null;
+    }
+
+    const reglasPendientes = validaciones[campo].filter(
+        (regla) => !regla.valido
+    );
+
+    if (!formulario[campo].trim()) {
+        return (
+            <div className="validaciones-campo">
+                <div className="regla-invalida">
+                    ✗ {reglasPendientes[0].mensaje}
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="validaciones-campo">
+            {reglasPendientes.map((regla, index) => (
+                <div
+                    key={index}
+                    className="regla-invalida"
+                >
+                    ✗ {regla.mensaje}
+                </div>
+            ))}
+        </div>
+    );
+};
 
     const manejarSubmit = async (e) => {
 
@@ -97,10 +157,19 @@ const FormCliente = ({ onClienteCreado }) => {
         setMensaje("");
         setError("");
 
-        const errorValidacion = validar();
+        setCamposModificados({
+            nombre: true,
+            apellido: true,
+            email: true,
+            telefono: true,
+            ciudad: true
+        });
 
-         if (errorValidacion) {
-            setError(errorValidacion);
+        const formularioValido = Object.keys(formulario).every(
+            (campo) => campoValido(campo)
+        );
+
+        if (!formularioValido) {
             return;
         }
 
@@ -127,11 +196,11 @@ const FormCliente = ({ onClienteCreado }) => {
             const respuesta = await clientesService.crearCliente(nuevoCliente);
 
             setMensaje(`Cliente creado correctamente. ID: ${respuesta.id}`);
-            
+
             setTimeout(() => {
                 setMensaje("");
             }, 3000);
-           
+
             setFormulario({
                 nombre: "",
                 apellido: "",
@@ -140,21 +209,20 @@ const FormCliente = ({ onClienteCreado }) => {
                 ciudad: ""
             });
 
+            setCamposModificados({});
+
             onClienteCreado?.(respuesta);
 
         } catch {
             setError("Ocurrió un error al crear el cliente.");
         } finally {
-
             setLoading(false);
-
         }
-
     };
 
     return (
 
-        <div className='formulario-cliente'>
+        <div className="formulario-cliente">
 
             <h3>Nuevo Cliente</h3>
 
@@ -169,18 +237,29 @@ const FormCliente = ({ onClienteCreado }) => {
                         name="nombre"
                         value={formulario.nombre}
                         onChange={manejarCambio}
+                        isValid={camposModificados.nombre && campoValido("nombre")}
+                        isInvalid={camposModificados.nombre && !campoValido("nombre")}
                     />
+
+                    {mostrarValidaciones("nombre")}
 
                 </Form.Group>
 
                 <Form.Group className="mb-3">
+
                     <Form.Label>Apellido</Form.Label>
+
                     <Form.Control
                         type="text"
                         name="apellido"
                         value={formulario.apellido}
                         onChange={manejarCambio}
+                        isValid={camposModificados.apellido && campoValido("apellido")}
+                        isInvalid={camposModificados.apellido && !campoValido("apellido")}
                     />
+
+                    {mostrarValidaciones("apellido")}
+
                 </Form.Group>
 
                 <Form.Group className="mb-3">
@@ -192,7 +271,11 @@ const FormCliente = ({ onClienteCreado }) => {
                         name="email"
                         value={formulario.email}
                         onChange={manejarCambio}
+                        isValid={camposModificados.email && campoValido("email")}
+                        isInvalid={camposModificados.email && !campoValido("email")}
                     />
+
+                    {mostrarValidaciones("email")}
 
                 </Form.Group>
 
@@ -205,7 +288,11 @@ const FormCliente = ({ onClienteCreado }) => {
                         name="telefono"
                         value={formulario.telefono}
                         onChange={manejarCambio}
+                        isValid={camposModificados.telefono && campoValido("telefono")}
+                        isInvalid={camposModificados.telefono && !campoValido("telefono")}
                     />
+
+                    {mostrarValidaciones("telefono")}
 
                 </Form.Group>
 
@@ -218,7 +305,11 @@ const FormCliente = ({ onClienteCreado }) => {
                         name="ciudad"
                         value={formulario.ciudad}
                         onChange={manejarCambio}
+                        isValid={camposModificados.ciudad && campoValido("ciudad")}
+                        isInvalid={camposModificados.ciudad && !campoValido("ciudad")}
                     />
+
+                    {mostrarValidaciones("ciudad")}
 
                 </Form.Group>
 
@@ -244,7 +335,7 @@ const FormCliente = ({ onClienteCreado }) => {
                 <Alert className="mt-3" variant="danger">
                     {error}
                 </Alert>
-                )}
+            )}
 
         </div>
 

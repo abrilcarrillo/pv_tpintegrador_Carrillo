@@ -1,34 +1,96 @@
-.formulario-cliente{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    margin:20px 0;
+.formulario-cliente {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px 0;
 }
 
-form .form-control{
-    border-radius:12px;
-    border:1px solid #f6bfd5;
+.formulario-cliente form {
+    width: 430px;
+    max-width: 100%;
+    margin: 25px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 22px;
+    box-shadow: 0px 15px 30px rgba(214, 51, 132, .12);
 }
 
-form .form-control:focus{
-    border-color:#d63384;
-    box-shadow:0px 0px 10px rgba(214,51,132,.18);
+.formulario-cliente form label {
+    font-weight: 600;
+    color: #c2185b;
+    margin-bottom: 6px;
+    display: block;
 }
 
-form button{
-    width:100%;
-    margin-top:10px;
-    background:#d63384;
-    border:none;
+.formulario-cliente .form-control {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #f6bfd5;
+    padding: 10px;
+    transition: .25s;
 }
 
-form button:hover{
-    background:#c2185b;
+.formulario-cliente .form-control:focus {
+    border-color: #d63384;
+    box-shadow: 0px 0px 10px rgba(214, 51, 132, .18);
 }
 
-.alert{
-    border-radius:12px !important;
-    border:none !important;
-    margin-top:20px;
-    box-shadow:0px 8px 20px rgba(214,51,132,.10);
-} 
+/* Botón Guardar Cliente */
+
+.formulario-cliente .btn-primary {
+    width: 100%;
+    margin-top: 10px;
+    background-color: #d63384;
+    border: none;
+    color: white;
+    border-radius: 12px;
+    padding: 10px;
+    font-weight: 600;
+}
+
+.formulario-cliente .btn-primary:hover {
+    background-color: #c2185b;
+}
+
+/* Notificaciones */
+
+.formulario-cliente .alert {
+    border-radius: 12px;
+    border: none;
+    margin-top: 20px;
+    box-shadow: 0px 8px 20px rgba(214, 51, 132, .10);
+}
+
+/* Mensajes de validación */
+
+.formulario-cliente .validaciones-campo {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.formulario-cliente .regla-invalida {
+    color: #dc3545;
+}
+
+/* Campos válidos */
+
+.formulario-cliente .form-control.is-valid {
+    border-color: #198754;
+}
+
+.formulario-cliente .form-control.is-valid:focus {
+    border-color: #198754;
+    box-shadow: 0px 0px 10px rgba(25, 135, 84, .18);
+}
+
+/* Campos inválidos */
+
+.formulario-cliente .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.formulario-cliente .form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0px 0px 10px rgba(220, 53, 69, .18);
+}
