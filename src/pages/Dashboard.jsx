@@ -56,7 +56,7 @@ const Dashboard = () => {
             {error ? (
               'Error'
             ) : totalClientes === null ? (
-              <Spinner animation="border" size="sm" />
+              <Spinner as="span" animation="border" size="sm" />
             ) : (
               totalClientes
             )}

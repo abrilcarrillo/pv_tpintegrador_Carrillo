@@ -3,9 +3,20 @@ import axios from "axios";
 const URL = "https://fakestoreapi.com/users";
 const STORAGE_CLIENTES = "clientes";
 
-let clientes = [];
+const codificarPassword = (cliente) => {
+    const { password, ...datosCliente } = cliente;
 
-const guardarClientes = () => {
+    if (password == null) {
+        return datosCliente;
+    }
+
+    return {
+        ...datosCliente,
+        passwordCodificada: btoa(password)
+    };
+};
+
+const guardarClientes = (clientes) => {
     localStorage.setItem(
         STORAGE_CLIENTES,
         JSON.stringify(clientes)
@@ -15,38 +26,47 @@ const guardarClientes = () => {
 const cargarClientesGuardados = () => {
     const datos = localStorage.getItem(STORAGE_CLIENTES);
 
-    if (datos !== null) {
-        clientes = JSON.parse(datos);
-        return true;
+    if (datos === null) {
+        return null;
     }
 
-    return false;
-};
+    const clientes = JSON.parse(datos).map(codificarPassword);
 
-const obtenerClientes = async () => {
-
-    if (cargarClientesGuardados()) {
-        return clientes.filter(
-            (cliente) => cliente.disponible !== false
-        );
-    }
-
-    const respuesta = await axios.get(URL);
-
-    clientes = respuesta.data.map((cliente) => ({
-        ...cliente,
-        disponible: true,
-        creadoLocalmente: false
-    }));
-
-    guardarClientes();
+    guardarClientes(clientes);
 
     return clientes;
 };
 
-const obtenerCliente = async (id) => {
+const cargarClientes = async () => {
+    const clientesGuardados = cargarClientesGuardados();
 
-    await obtenerClientes();
+    if (clientesGuardados !== null) {
+        return clientesGuardados;
+    }
+
+    const respuesta = await axios.get(URL);
+
+    const clientes = respuesta.data.map((cliente) => ({
+        ...codificarPassword(cliente),
+        disponible: true,
+        creadoLocalmente: false
+    }));
+
+    guardarClientes(clientes);
+
+    return clientes;
+};
+
+const obtenerClientes = async () => {
+    const clientes = await cargarClientes();
+
+    return clientes.filter(
+        (cliente) => cliente.disponible !== false
+    );
+};
+
+const obtenerCliente = async (id) => {
+    const clientes = await cargarClientes();
 
     const cliente = clientes.find(
         (cliente) =>
@@ -64,12 +84,11 @@ const obtenerCliente = async (id) => {
 
     const respuesta = await axios.get(`${URL}/${id}`);
 
-    return respuesta.data;
+    return codificarPassword(respuesta.data);
 };
 
 const crearCliente = async (cliente) => {
-
-    await obtenerClientes();
+    const clientes = await cargarClientes();
 
     const respuesta = await axios.post(URL, cliente);
     const idServidor = respuesta.data.id;
@@ -79,7 +98,7 @@ const crearCliente = async (cliente) => {
         : 1;
 
     const nuevoCliente = {
-        ...cliente,
+        ...codificarPassword(cliente),
         id: nuevoId,
         idServidor: idServidor,
         disponible: true,
@@ -88,14 +107,13 @@ const crearCliente = async (cliente) => {
 
     clientes.push(nuevoCliente);
 
-    guardarClientes();
+    guardarClientes(clientes);
 
     return nuevoCliente;
 };
 
 const eliminarCliente = async (id) => {
-
-    await obtenerClientes();
+    const clientes = await cargarClientes();
 
     const cliente = clientes.find(
         (c) =>
@@ -108,12 +126,12 @@ const eliminarCliente = async (id) => {
     }
 
     if (!cliente.creadoLocalmente) {
-    await axios.delete(`${URL}/${id}`);
-}
+        await axios.delete(`${URL}/${id}`);
+    }
 
     cliente.disponible = false;
 
-    guardarClientes();
+    guardarClientes(clientes);
 
     return cliente;
 };

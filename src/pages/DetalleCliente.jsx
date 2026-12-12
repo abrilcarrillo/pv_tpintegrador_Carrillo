@@ -129,11 +129,12 @@ const DetalleCliente = () => {
       <h2>Credenciales</h2>
 
       <p>
-        <strong>Usuario:</strong> {cliente.username ?? "No especificado"}
+          <strong>Usuario:</strong> {cliente.username ?? "No especificado"}
       </p>
 
       <p>
-        <strong>Contraseña:</strong> {cliente.password ?? "No especificado"}
+          <strong>Contraseña codificada:</strong>{" "}
+          {cliente.passwordCodificada ?? "No disponible"}
       </p>
 
       {role?.trim() === "Gerencia" && (
